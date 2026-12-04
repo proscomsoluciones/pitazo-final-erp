@@ -59,4 +59,18 @@ class RutHelper
 
         return number_format((int)$number, 0, '', '.') . '-' . $dv;
     }
+
+    /**
+     * Formatea el RUT ocultando los últimos 3 dígitos y el dígito verificador, para los
+     * documentos que se entregan a terceros (ej: 17.628.176-6 → 17.628.XXX-X).
+     * Un RUT provisorio o que no se puede formatear se devuelve igual que format().
+     */
+    public static function ocultar(?string $rut): string
+    {
+        $formateado = self::format($rut);
+
+        return preg_match('/^(\d{1,3}(?:\.\d{3})*)\.\d{3}-[0-9K]$/', $formateado, $m)
+            ? $m[1] . '.XXX-X'
+            : $formateado;
+    }
 }

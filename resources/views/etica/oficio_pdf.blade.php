@@ -354,7 +354,7 @@
         $invNombre = $caso->jugador->nombre ?? $caso->nombre_involucrado;
         $invRut = collect([$caso->rut_involucrado, $caso->jugador->rut ?? null])
             ->first(fn ($r) => !empty($r) && !\App\Helpers\RutHelper::esPendiente($r));
-        $invRut = $invRut ? \App\Helpers\RutHelper::format($invRut) : 'No registrado';
+        $invRut = $invRut ? \App\Helpers\RutHelper::ocultar($invRut) : 'No registrado';
         $invClub = $caso->club->name ?? ($caso->jugador->club->name ?? null);
         $invCargo = [
             'JUGADOR'   => 'jugador',
@@ -536,10 +536,10 @@
             la resolución respecto a
             <strong>{{ $caso->asunto ?: 'la materia investigada' }}</strong>@if($caso->jugador) al jugador
                 <strong>{{ $caso->jugador->nombre }}</strong>, RUT:
-            <strong>{{ \App\Helpers\RutHelper::format($caso->jugador->rut) }}</strong>@elseif($caso->nombre_involucrado && $caso->nombre_involucrado !== ($caso->club->name ?? ''))
+            <strong>{{ \App\Helpers\RutHelper::ocultar($caso->jugador->rut) }}</strong>@elseif($caso->nombre_involucrado && $caso->nombre_involucrado !== ($caso->club->name ?? ''))
                 al {{ $invCargo ?: ($caso->cargo_involucrado ?: 'dirigente') }},
                 <strong>{{ $caso->nombre_involucrado }}</strong>@if($caso->rut_involucrado), RUT:
-            <strong>{{ \App\Helpers\RutHelper::format($caso->rut_involucrado) }}</strong>@endif @endif.
+            <strong>{{ \App\Helpers\RutHelper::ocultar($caso->rut_involucrado) }}</strong>@endif @endif.
         </p>
 
         <p class="body-text">

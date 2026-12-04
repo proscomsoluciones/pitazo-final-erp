@@ -414,7 +414,7 @@
         $invNombre = $sancion->jugador->nombre ?? $sancion->nombre_involucrado;
         $invRutRaw = $sancion->jugador->rut ?? $sancion->rut_involucrado;
         $invRut = ($invRutRaw && !\App\Helpers\RutHelper::esPendiente($invRutRaw))
-            ? \App\Helpers\RutHelper::format($invRutRaw)
+            ? \App\Helpers\RutHelper::ocultar($invRutRaw)
             : null;
         $invCargoLabel = match ($invTipo) {
             'TURNO'     => 'director de turno',
