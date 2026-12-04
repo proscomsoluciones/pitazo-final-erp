@@ -629,7 +629,7 @@
                 </td>
             </tr>
         </table>
-        @include('pdf.timbre', ['top' => -130])
+        @include('pdf.timbre', ['top' => 8, 'size' => 88])
     @else
         {{-- DEMÁS DOCUMENTOS: Firma la Comisión de Disciplina --}}
         <p class="comite-firma">
@@ -670,7 +670,7 @@
                 @endif
             </tr>
         </table>
-        @include('pdf.timbre', ['top' => -130])
+        @include('pdf.timbre', ['top' => 8, 'size' => 88])
     @endif
 
     {{-- DISTRIBUCIÓN --}}

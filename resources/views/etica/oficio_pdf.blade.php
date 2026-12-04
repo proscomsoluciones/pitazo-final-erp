@@ -595,7 +595,7 @@
                 </td>
             </tr>
         </table>
-        @include('pdf.timbre', ['top' => -172])
+        @include('pdf.timbre', ['top' => 12])
     @else
         {{-- DEMÁS DOCUMENTOS: Firma la Comisión de Ética --}}
         <p class="comite-firma">
@@ -636,7 +636,7 @@
                 @endif
             </tr>
         </table>
-        @include('pdf.timbre', ['top' => -172])
+        @include('pdf.timbre', ['top' => 12])
     @endif
 <br><br>
     {{-- SECCIÓN DE DISTRIBUCIÓN --}}
