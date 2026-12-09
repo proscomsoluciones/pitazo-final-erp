@@ -535,8 +535,8 @@
             <strong>{{ $caso->club ? $caso->club->name : ($caso->nombre_involucrado ?: 'interesado') }}</strong>
             la resolución respecto a
             <strong>{{ $caso->asunto ?: 'la materia investigada' }}</strong>@if($caso->jugador) al jugador
-                <strong>{{ $caso->jugador->nombre }}</strong>, RUT:
-            <strong>{{ \App\Helpers\RutHelper::ocultar($caso->jugador->rut) }}</strong>@elseif($caso->nombre_involucrado && $caso->nombre_involucrado !== ($caso->club->name ?? ''))
+                <strong>{{ $caso->jugador->nombre }}</strong>@if($caso->jugador->rut && !\App\Helpers\RutHelper::esPendiente($caso->jugador->rut)), RUT:
+            <strong>{{ \App\Helpers\RutHelper::ocultar($caso->jugador->rut) }}</strong>@endif @elseif($caso->nombre_involucrado && $caso->nombre_involucrado !== ($caso->club->name ?? ''))
                 al {{ $invCargo ?: ($caso->cargo_involucrado ?: 'dirigente') }},
                 <strong>{{ $caso->nombre_involucrado }}</strong>@if($caso->rut_involucrado), RUT:
             <strong>{{ \App\Helpers\RutHelper::ocultar($caso->rut_involucrado) }}</strong>@endif @endif.
