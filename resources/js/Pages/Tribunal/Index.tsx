@@ -193,13 +193,15 @@ export default function TribunalDashboard({
     // Contexto (campeonato/fase/fecha) seleccionado en la página antes de abrir una edición, para restaurarlo al cerrar
     const [contextoPrevio, setContextoPrevio] = useState<{ campeonato_id: string; fase_id: string; numero_fecha: string } | null>(null);
 
-    // Detección de Reincidencia: calcular sanciones previas del jugador (+1 partido por antecedente, excluyendo amonestaciones)
+    // Detección de Reincidencia: sanciones previas del jugador (excluyendo amonestaciones).
+    // La reincidencia suma siempre +1 partido, sin importar cuántos antecedentes tenga.
     const antecedenteSanciones = useMemo(() => {
         const editada = editingSancionId ? sanciones.find(s => s.id === editingSancionId) ?? null : null;
         return buscarAntecedentes(sanciones, data.jugador_rut, data.jugador_nombre, editada);
     }, [data.jugador_rut, data.jugador_nombre, sanciones, editingSancionId]);
 
     const reincidenciaCount = antecedenteSanciones.length;
+    const RECARGO_REINCIDENCIA = 1;
 
     // Filter fases based on selected campeonato
     const fasesDisponibles = useMemo(() => {
@@ -225,11 +227,11 @@ export default function TribunalDashboard({
         return true;
     }, [reincidenciaCount, esLiguilla, data.unidad_tiempo, data.tipo_sancion]);
 
-    // Cálculo automático de Total: Base + Reincidencia (+1 partido por expulsión previa)
+    // Cálculo automático de Total: Base + Reincidencia (+1 partido, sin importar la cantidad de antecedentes)
     useEffect(() => {
         if (reincidenciaAplica && data.unidad_tiempo === 'PARTIDOS') {
-            const total = basePartidos + reincidenciaCount;
-            const notaReincid = `[Base: ${basePartidos} partido(s) + Reincidencia (${reincidenciaCount} expulsión/es previa/s): +${reincidenciaCount} partido(s) = Total: ${total} partidos]`;
+            const total = basePartidos + RECARGO_REINCIDENCIA;
+            const notaReincid = `[Base: ${basePartidos} partido(s) + Reincidencia (${reincidenciaCount} sanción/es previa/s): +${RECARGO_REINCIDENCIA} partido = Total: ${total} partidos]`;
             
             setData(prev => {
                 let obs = prev.observacion || '';
@@ -304,7 +306,7 @@ export default function TribunalDashboard({
         if (data.unidad_tiempo === 'AMONESTACION') {
             medida = 'se le cursa Carta de Amonestación escrita, sin suspensión de partidos';
         } else if (data.unidad_tiempo === 'PARTIDOS' && reincidenciaAplica) {
-            medida = `quedando con ${plural(basePartidos, 'partido', 'partidos')} + ${reincidenciaCount} por reincidencia (${plural(data.cantidad_sancion, 'partido', 'partidos')} en total)`;
+            medida = `quedando con ${plural(basePartidos, 'partido', 'partidos')} + ${RECARGO_REINCIDENCIA} por reincidencia (${plural(data.cantidad_sancion, 'partido', 'partidos')} en total)`;
         } else if (data.unidad_tiempo === 'PARTIDOS') {
             medida = `quedando con ${plural(data.cantidad_sancion, 'partido', 'partidos')} de suspensión`;
         } else {
@@ -1179,7 +1181,7 @@ export default function TribunalDashboard({
                                                             <span>⚠️ Reincidente Detectado ({reincidenciaCount} sanción{reincidenciaCount > 1 ? 'es' : ''} previa{reincidenciaCount > 1 ? 's' : ''})</span>
                                                         </div>
                                                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-200 text-amber-900 uppercase shrink-0">
-                                                            {data.unidad_tiempo === 'PARTIDOS' ? `+${reincidenciaCount} Partido${reincidenciaCount > 1 ? 's' : ''} por reincidencia` : 'Reincidencia activa'}
+                                                            {data.unidad_tiempo === 'PARTIDOS' ? `+${RECARGO_REINCIDENCIA} Partido por reincidencia` : 'Reincidencia activa'}
                                                         </span>
                                                     </div>
                                                     <div className="max-h-24 overflow-y-auto divide-y divide-amber-200/60 pr-1">
@@ -1414,14 +1416,14 @@ export default function TribunalDashboard({
                                                         <div className="flex items-center justify-between text-amber-950 pt-1.5 border-t border-amber-200/80 font-bold">
                                                             <span>+ Recargo Reincidencia ({reincidenciaCount} previa{reincidenciaCount > 1 ? 's' : ''}):</span>
                                                             <span className="font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded text-xs">
-                                                                + {reincidenciaCount} partido{reincidenciaCount > 1 ? 's' : ''}
+                                                                + {RECARGO_REINCIDENCIA} partido
                                                             </span>
                                                         </div>
 
                                                         <div className="flex items-center justify-between text-emerald-950 pt-1.5 border-t border-amber-300 font-extrabold text-xs">
                                                             <span>Total a Aplicar (Base + Reincidencia):</span>
                                                             <span className="font-black text-sm text-emerald-900 bg-emerald-200 px-3 py-1 rounded-lg border border-emerald-400 shadow-xs">
-                                                                = {basePartidos + reincidenciaCount} Partidos
+                                                                = {basePartidos + RECARGO_REINCIDENCIA} Partidos
                                                             </span>
                                                         </div>
                                                     </div>
